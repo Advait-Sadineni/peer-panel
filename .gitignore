@@ -1,0 +1,10 @@
+data/hf/
+data/*.jsonl
+runs/
+demo/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+report/*.aux
+report/*.log
