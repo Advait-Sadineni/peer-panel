@@ -104,6 +104,8 @@ def review(chat, paper, role, model, usage, temperature=0.0):
     system = f"You are a reviewer for a top machine-learning conference. {ROLES[role]} {SCALE} {REVIEW_JSON}"
     user = f"Review this submission.\n\n{paper['text']}"
     d = ask(chat, system, user, model, temperature, usage)
+    for k, empty in (("summary", ""), ("strengths", []), ("weaknesses", [])):
+        d[k] = d.get(k) or empty                                    # valid JSON can still omit a field (a reviewer with no weaknesses to list)
     d["role"] = role
     return d
 

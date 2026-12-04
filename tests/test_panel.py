@@ -56,6 +56,16 @@ def test_panel_disc_runs_four_reviews_four_discussions_one_chair():
     assert "area chair" in chat.systems[-1]
 
 
+def test_review_missing_weaknesses_does_not_crash_the_discussion():
+    chat = Stub(['{"score": 8, "confidence": 4, "decision": "Accept", "summary": "s", "strengths": ["a"]}',   # no weaknesses key (seen live on E4Fk3YuG56)
+                 '{"score": 5, "decision": "Reject", "weaknesses": null}', rev(8), rev(8),
+                 *['{"score": 8, "changed": false, "reason": "r", "decision": "Accept"}'] * 4,
+                 '{"meta_review": "m", "score": 8, "decision": "Accept"}'])
+    out = panel.run(PAPER, "panel_disc", chat=chat)
+    assert out["usage"]["calls"] == 9 and out["decision"] == "Accept"
+    assert [r["weaknesses"] for r in out["trace"]["reviews"][:2]] == [[], []] and out["trace"]["reviews"][1]["summary"] == ""
+
+
 def test_panel_fast_skips_discussion_when_scores_agree():
     chat = Stub([rev(6), rev(6), rev(7), rev(6), '{"meta_review": "m", "score": 6, "decision": "Accept"}'])
     out = panel.run(PAPER, "panel_fast", chat=chat)

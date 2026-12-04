@@ -47,16 +47,16 @@ def from_pdf(path):
 def narrating_chat(messages, **kw):
     """llm.chat that prints each agent's reply as soon as it lands (identified by its system prompt)."""
     system = messages[0]["content"]
-    role = next((r for r in panel.ROLES if r.upper() in system or f"the {r} reviewer" in system), None)
+    role = next((r for r in panel.ROLES if panel.ROLES[r] in system), None)   # every reviewer prompt embeds its role text; the chair's has none
     kind = "area chair" if "area chair" in system else ("discussion" if "program-committee discussion" in system else "review")
     t = time.time()
     text, usage = llm.chat(messages, **kw)
     d = panel.parse(text) or {}
-    tag = f"[bold]{(role or 'generalist').upper()}[/] · {kind} · {time.time() - t:.1f}s"
+    tag = f"[bold]{(role or kind).upper()}[/]" + (f" · {kind}" if role else "") + f" · {time.time() - t:.1f}s"
     if kind == "review":
         body = (f"[bold]score {d.get('score')}/10[/]  conf {d.get('confidence')}  → {d.get('decision')}\n\n{d.get('summary', '')}\n\n"
-                + "\n".join(f"[green]+[/] {s}" for s in d.get("strengths", [])[:4]) + "\n"
-                + "\n".join(f"[red]-[/] {w}" for w in d.get("weaknesses", [])[:4]))
+                + "\n".join(f"[green]+[/] {s}" for s in (d.get("strengths") or [])[:4]) + "\n"
+                + "\n".join(f"[red]-[/] {w}" for w in (d.get("weaknesses") or [])[:4]))
     elif kind == "discussion":
         body = f"[bold]score {d.get('score')}/10[/]  changed: {d.get('changed')}  → {d.get('decision')}\n{d.get('reason', '')}"
     else:
