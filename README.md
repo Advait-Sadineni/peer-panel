@@ -20,6 +20,29 @@ Evaluation set: 300 ICLR 2025 submissions with full text, the venue's real decis
 
 Models: NVIDIA's free OpenAI-compatible endpoint (`nvidia/nemotron-3.5-lightning-30b-a3b`). No paid API.
 
+## Results
+
+300 papers finished by every condition. Always answering Reject scores 0.570 accuracy.
+
+| condition | accuracy | macro-F1 | AUROC | Spearman vs human | calls/paper | tokens/paper |
+|---|---|---|---|---|---|---|
+| `single` | 0.560 | 0.540 | 0.595 | 0.311 | 1.0 | 11.4k |
+| `single_x4` | 0.580 | 0.572 | 0.677 | 0.364 | 4.1 | 46.1k |
+| `panel` | 0.673 | 0.659 | 0.663 | 0.367 | 4.0 | 45.8k |
+| `panel_disc` | 0.670 | 0.649 | 0.650 | 0.280 | 9.0 | 53.9k |
+| `panel_fast` | 0.637 | 0.631 | 0.637 | 0.321 | 5.8 | 48.8k |
+
+Accuracy gain over `single`, paired bootstrap, 95% CI, 2,000 resamples:
+
+| condition | accuracy gain |
+|---|---|
+| `panel` | +0.113 [+0.043, +0.190] |
+| `panel_disc` | +0.109 [+0.033, +0.183] |
+| `panel_fast` | +0.076 [+0.010, +0.143] |
+| `single_x4` | +0.020 [-0.033, +0.073] |
+
+The four specialists gain +0.113 accuracy over one reviewer. Four generalist samples at the same budget gain +0.020, and that interval includes zero. The discussion round adds no accuracy over the plain panel (0.670 against 0.673) and its Spearman gain over `single` is -0.032 [-0.133, +0.073]. Full tables and figures: [`results/papers/results.md`](results/papers/results.md).
+
 ## Run it
 
 ```
